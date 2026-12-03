@@ -1,0 +1,8 @@
+[
+  {"query":"database/sql","urls":["https://go.dev/pkg/database/sql"]},
+  {"query":"net/http","urls":["https://go.dev/pkg/net/http"]},
+  {"query":"Go language specification","urls":["https://go.dev/ref/spec"]},
+  {"query":"How do I get the language toolchain onto my computer?","urls":["https://go.dev/doc/install","https://go.dev/dl"]},
+  {"query":"How can I safely render untrusted values into a webpage?","urls":["https://go.dev/pkg/html/template"]},
+  {"query":"Where can I practice programming directly in my browser?","urls":["https://go.dev/play","https://go.dev/tour"]}
+]

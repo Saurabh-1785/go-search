@@ -1,3 +1,9 @@
 /gosearch
 /docs/
-data/index/
+/backend/go-backend/data/
+/backend/go-backend/gosearch
+node_modules/
+dist/
+__pycache__/
+.venv/
+.env

@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1d2531; background: #fafbfd; font-synthesis: none}
+* {box-sizing:border-box}
+button,a,input { -webkit-tap-highlight-color: transparent }
+button:focus-visible, a:focus-visible, summary:focus-visible {outline:3px solid #4274de;outline-offset:4px}
+header {height:4.6rem; padding:0 clamp(1.25rem,5vw,5rem);border-bottom:1px solid #e1e5eb;background:white}
+.brand,.hero-brand {display:inline-flex; align-items:center; font-weight:670; letter-spacing:-.055em; gap:.55em}
+.brand {font-size:1.18rem}
+.brand-icon {display:grid;place-items:center;background:#244dc7;color:white;width:1.65em;height:1.65em;border-radius:.34em}
+.brand-icon svg {width:65%;height:65%;stroke-width:1.8}
+.repo,.compare,.mode-info,.status,.source,summary {color:#546171;font-size:.875rem}
+.repo:hover,.compare:hover,.text-link:hover {color:#204ac0}
+.home {max-width:46rem; margin:clamp(5rem,19vh,13rem) auto 0;padding:0 1.25rem;text-align:center}
+.hero-brand {font-size:clamp(2.5rem,6vw,3.5rem);line-height:1.1;gap:.26em;margin-bottom:2.15rem}
+.hero-brand .brand-icon {background:transparent;color:#244dc7;width:1em;height:1em}
+.hero-brand .brand-icon svg {width:100%;height:100%}
+form {display:flex;align-items:center;gap:.8rem;padding:.55rem .55rem .55rem 1.05rem;background:white;border:1px solid #c4cbd6;border-radius:.68rem;color:#647283;box-shadow:0 2px 5px #293d6410}
+form:focus-within {border-color:#4775cb;box-shadow:0 0 0 3px #4674d515}
+input {flex:1;min-width:0;height:2.5rem;color:#1d2531;outline:none;background:transparent;font-size:1.075rem}
+input::placeholder {color:#707b89}
+.submit {display:flex;align-items:center;gap:.55rem;padding:.62rem 1rem;color:white;background:#244dc7;border-radius:.38rem;font-size:.9rem;font-weight:570}
+.submit:hover:enabled {background:#193bab}
+.submit:disabled {background:#546ca8;cursor:default}
+.options {display:flex;align-items:center;gap:1rem;justify-content:space-between;margin-top:1rem}
+.home .options {flex-direction:column;margin-top:1.4rem;gap:.8rem}
+.selector,.panel-switch {display:inline-flex;gap:2px;border:1px solid #dbe0e9;background:#eff2f6;padding:3px;border-radius:.5rem}
+.selector button,.panel-switch button,.compare {display:inline-flex;align-items:center;gap:.45rem;font-size:.875rem;padding:.45rem .75rem;color:#526071;border-radius:.32rem}
+.selector button[aria-pressed=true],.panel-switch button[aria-pressed=true]{background:white;color:#224aba;box-shadow:0 1px 3px #253a6220;font-weight:600}
+.search-page {max-width:78rem;margin:auto;padding:2.5rem clamp(1.25rem,4vw,4rem)}
+.search-page .search-block,.single {max-width:46rem}
+.result-area {border-top:1px solid #dfe4eb;margin-top:1.4rem;padding-top:1.2rem}
+.status {margin:.1rem 0 1.3rem;font-variant-numeric:tabular-nums}
+.result {margin:0 0 1.65rem;overflow-wrap:anywhere}
+.source {font-size:.8rem;margin-bottom:.2rem}
+.result h3 {font-size:1.2rem;line-height:1.45;letter-spacing:-.018em;color:#214bb7;font-weight:550}
+.result h3 a:hover,.text-link {text-decoration:underline}
+.snippet {font-size:.975rem;line-height:1.6;color:#374355;margin:.25rem 0}
+mark {color:inherit;background:transparent;font-weight:650}
+summary {display:inline-flex;align-items:center;gap:.25rem;cursor:pointer;font-size:.8rem;padding:.2rem 0}
+details[open] summary svg {transform:rotate(90deg)}
+dl {display:grid;grid-template-columns:max-content auto;gap:.2rem 1.2rem;border-left:2px solid #c6d1e5;padding-left:.7rem;font-size:.85rem}
+dt {color:#556274}
+.notice {background:#edf2fb;color:#344e76;padding:.75rem 1rem;border-left:2px solid #849dc8;font-size:.9rem;margin-bottom:1.2rem}
+.columns {display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.columns section+section {padding-left:2rem;border-left:1px solid #dee3eb}
+.columns h2 {font-weight:650;font-size:1.13rem;margin:0 0 .4rem}
+.rank-change {display:block;font-weight:600;color:#324e82;margin-bottom:.2rem}
+.panel-switch {display:none}
+@media (max-width:700px) {
+  header {height:3.8rem}
+  .columns {display:block}
+  .columns section {display:none}
+  .columns section.active-panel {display:block;padding:0;border:0}
+  .panel-switch {display:inline-flex;margin-bottom:1rem}
+  .options {flex-wrap:wrap;gap:.5rem}
+  .submit svg {display:none}
+  .search-page {padding-top:1.25rem}
+}

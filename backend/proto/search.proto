@@ -1,0 +1,33 @@
+syntax = "proto3";
+package gosearch.v1;
+option go_package = "search-engine/internal/rpcpb";
+
+service SearchEngine {
+  rpc KeywordSearch(SearchRequest) returns (SearchReply);
+  // Each stream is a snapshot of the latest crawl of each external ID.
+  rpc ListDocuments(Empty) returns (stream DocumentRef);
+  rpc GetDocument(DocumentRequest) returns (Document);
+}
+message Empty {}
+message SearchRequest { string query = 1; uint32 limit = 2; }
+message Hit {
+  string external_id = 1;
+  string url = 2;
+  string title = 3;
+  string snippet = 4;
+  double score = 5;
+}
+message SearchReply { repeated Hit results = 1; }
+message DocumentRef { string external_id = 1; }
+message DocumentRequest {
+  string external_id = 1;
+  string query = 2;
+  bool include_content = 3;
+}
+message Document {
+  string external_id = 1;
+  string url = 2;
+  string title = 3;
+  string content = 4;
+  string snippet = 5;
+}

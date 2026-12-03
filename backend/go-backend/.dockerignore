@@ -1,0 +1,4 @@
+gosearch
+data/
+*.md
+.env

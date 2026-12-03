@@ -1,0 +1,46 @@
+name: gosearch
+services:
+  go:
+    build:
+      context: ../backend/go-backend
+      dockerfile: ../../deployement/go.Dockerfile
+    environment:
+      GRPC_ADDR: ":50051"
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - go-data:/app/data
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: gosearch
+      POSTGRES_USER: gosearch
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    volumes:
+      - vector-data:/var/lib/postgresql/data
+  ai:
+    build:
+      context: ../backend/python-backend
+      dockerfile: ../../deployement/python.Dockerfile
+    environment:
+      GO_GRPC_TARGET: go:50051
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      DATABASE_URL: "dbname=gosearch user=gosearch host=db"
+      PGPASSWORD: ${POSTGRES_PASSWORD:-}
+      CANDIDATE_LIMIT: ${CANDIDATE_LIMIT:-50}
+      RRF_K: ${RRF_K:-60}
+      SYNC_INTERVAL_SECONDS: ${SYNC_INTERVAL_SECONDS:-300}
+    depends_on: [go, db]
+    ports:
+      - "127.0.0.1:8000:8000"
+  frontend:
+    build:
+      context: ..
+      dockerfile: deployement/frontend.Dockerfile
+    depends_on: [go]
+    ports:
+      - "127.0.0.1:5173:80"
+volumes:
+  go-data:
+  vector-data:
