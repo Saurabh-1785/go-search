@@ -8,7 +8,7 @@ The Go service has three main pieces:
 
 - **Crawler** — powered by [`gocrawl`](https://github.com/Saurabh-1785/gocrawl), it fetches pages concurrently and extracts text content.
 - **Inverted Index** — maps stemmed tokens to posting lists. Scoring uses BM25 (k1=1.2, b=0.75). The index is thread-safe and backed by an LRU result cache.
-- **HTTP API** — eight endpoints for crawl management, search, evaluation, and observability. Search is public; crawl, eval and stats need an admin API key.
+- **HTTP API** — endpoints for crawl management, search, evaluation, and observability. Search is public; crawl, eval and stats need an admin API key.
 
 The index is saved to `$DATA_DIR/index/` after each crawl and on shutdown, and loaded back on startup, so it survives restarts. Saves are atomic: a crash mid-save leaves the previous index intact.
 
@@ -93,6 +93,7 @@ curl -X POST http://localhost:8080/crawl \
 | `depth` | int | no | Link-follow depth, 1–3 (default 2) |
 | `max_pages` | int | no | Cap on pages fetched, 1–500 (default 50) |
 | `workers` | int | no | Concurrent crawler goroutines, 1–8 (default 3) |
+| `resume` | bool | no | Continue from the URLs an earlier crawl of this site found but did not visit. `max_pages` then counts new pages (default false) |
 
 Unknown fields are rejected. The former `output_path` field was removed: it let callers choose a file path for the server to write to.
 
@@ -101,6 +102,8 @@ Unknown fields are rejected. The former `output_path` field was removed: it let 
 ```
 
 When the crawl finishes (or fails part-way), the index is saved to `$DATA_DIR/index/`.
+
+A crawl that stops before it runs out of links (page limit reached, server stopped) saves the links it found but did not visit to `$DATA_DIR/crawl/<hash of the site>.json`, updated every 10 seconds while it runs. A later crawl with `"resume": true` continues from them without revisiting pages; once a site has no links left, the file is removed. Only one crawl per site runs at a time (`409` otherwise). The crawler honors `robots.txt`.
 
 ---
 
@@ -123,10 +126,15 @@ curl -H "Authorization: Bearer $ADMIN_API_KEY" http://localhost:8080/crawl/statu
     "documents_indexed": 43,
     "pages_visited": 45,
     "pages_failed": 2,
+    "pages_skipped": 0,
+    "robots_blocked": 0,
+    "pending_urls": 31,
     "duration": "8.312s"
   }
 }
 ```
+
+The job also echoes its request as `params` and sets `resumed` when it continued from saved links. `pending_urls` is how many links are saved for a later resume.
 
 Status values: `running`, `completed`, `failed`. The last 100 finished jobs are kept.
 
@@ -139,6 +147,22 @@ Lists crawl jobs, newest first.
 ```bash
 curl -H "Authorization: Bearer $ADMIN_API_KEY" http://localhost:8080/crawl/jobs
 ```
+
+---
+
+**GET /crawl/pending** — admin
+
+Lists the sites with saved unvisited links, newest first, with up to 500 URLs each.
+
+```json
+{ "count": 1, "sites": [ { "seed": "https://go.dev/", "saved_at": "2026-12-14T15:40:00Z",
+  "pages_done": 3, "count": 34, "running": false,
+  "urls": [ { "url": "https://go.dev/learn/", "depth": 1 } ] } ] }
+```
+
+**DELETE /crawl/pending?seed=<url>** — admin
+
+Discards the saved links of a site (`204`; `404` if none, `409` while it is being crawled).
 
 ---
 

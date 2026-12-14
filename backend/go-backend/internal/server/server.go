@@ -5,6 +5,7 @@ package server
 import (
 	"log"
 	"net/http"
+	"path/filepath"
 
 	"search-engine/internal/config"
 	"search-engine/internal/crawljob"
@@ -42,7 +43,7 @@ func New(cfg config.Config, idx *index.Index) *Server {
 	return &Server{
 		cfg:         cfg,
 		idx:         idx,
-		jobs:        crawljob.NewManager(maxRunningCrawls, maxJobHistory),
+		jobs:        crawljob.NewManager(maxRunningCrawls, maxJobHistory, filepath.Join(cfg.DataDir, "crawl")),
 		ql:          index.NewQueryLog(),
 		publicLimit: ratelimit.New("search", 120, 30),   // 2 req/s, burst 30
 		adminLimit:  ratelimit.New("admin", 30, 10),     // 0.5 req/s, burst 10
@@ -72,6 +73,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/crawl", method(http.MethodPost, admin(limitBody(maxCrawlBody, s.handleStartCrawl))))
 	mux.HandleFunc("/crawl/status/", method(http.MethodGet, admin(s.handleCrawlStatus)))
 	mux.HandleFunc("/crawl/jobs", method(http.MethodGet, admin(s.handleListJobs)))
+	mux.HandleFunc("/crawl/pending", admin(s.handlePending))
 	mux.HandleFunc("/search/stats", method(http.MethodGet, admin(s.handleSearchStats)))
 	mux.HandleFunc("/eval", method(http.MethodPost, admin(limitBody(maxEvalBody, s.handleEval))))
 

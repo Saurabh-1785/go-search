@@ -18,8 +18,9 @@ export interface SearchResponse {
   time_taken_ms: number
   fallback?: boolean
 }
+export const goApi: string = import.meta.env.VITE_GO_API_URL || '/api/go'
 const api = {
-  classic: import.meta.env.VITE_GO_API_URL || '/api/go',
+  classic: goApi,
   hybrid: import.meta.env.VITE_AI_API_URL || '/api/ai',
 }
 

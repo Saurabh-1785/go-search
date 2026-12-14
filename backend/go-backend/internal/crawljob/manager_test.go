@@ -30,7 +30,7 @@ func TestNormalize(t *testing.T) {
 }
 
 func TestPruneKeepsNewestFinished(t *testing.T) {
-	jm := NewManager(1, 2)
+	jm := NewManager(1, 2, "")
 	base := time.Unix(1000, 0)
 	for i, id := range []string{"a", "b", "c", "d"} {
 		done := base.Add(time.Duration(i) * time.Minute)
@@ -53,7 +53,7 @@ func TestPruneKeepsNewestFinished(t *testing.T) {
 }
 
 func TestStartRejectsWhenFull(t *testing.T) {
-	jm := NewManager(1, 10)
+	jm := NewManager(1, 10, "")
 	jm.running = 1 // pretend one crawl is in progress
 	_, err := jm.Start(Request{URL: "https://example.com"}, func(extractor.Document) {}, nil)
 	if !errors.Is(err, ErrTooManyJobs) {

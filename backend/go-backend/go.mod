@@ -3,7 +3,7 @@ module search-engine
 go 1.24.4
 
 require (
-	github.com/Saurabh-1785/gocrawl v0.1.0
+	github.com/Saurabh-1785/gocrawl v0.1.1-0.20261110075446-b6522676646a
 	google.golang.org/grpc v1.72.1
 	google.golang.org/protobuf v1.36.6
 )

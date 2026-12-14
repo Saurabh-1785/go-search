@@ -1,5 +1,5 @@
-github.com/Saurabh-1785/gocrawl v0.1.0 h1:tI37udsldAPRHfwHe46kaWEXfEc0Ayi41ILno2X6fBU=
-github.com/Saurabh-1785/gocrawl v0.1.0/go.mod h1:qeRt/q4W2hLSxVt5secleBlmJVVXeLvxEzLQJYfZ+mE=
+github.com/Saurabh-1785/gocrawl v0.1.1-0.20261110075446-b6522676646a h1:YuSX3bHVzHaZoMSwyoMFblayzgEO9JZzIOEn3JnXJVc=
+github.com/Saurabh-1785/gocrawl v0.1.1-0.20261110075446-b6522676646a/go.mod h1:qeRt/q4W2hLSxVt5secleBlmJVVXeLvxEzLQJYfZ+mE=
 github.com/go-logr/logr v1.4.2 h1:6pFjapn8bFcIbiKo3XT4j/BhANplGihG6tvd+8rYgrY=
 github.com/go-logr/logr v1.4.2/go.mod h1:9T104GzyrTigFIr8wt5mBrctHMim0Nb2HLGrmQ40KvY=
 github.com/go-logr/stdr v1.2.2 h1:hSWxHoqTgW2S2qGc0LTAI563KZ5YKYRhT3MFKZMbjag=

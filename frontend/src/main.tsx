@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { CornerDownLeft, GitCompareArrows, Github, Layers3, ScanSearch, Search } from 'lucide-react'
+import { CornerDownLeft, GitCompareArrows, Github, Layers3, ScanSearch, Search, Network } from 'lucide-react'
 import { label, modes, search, type Mode } from './api'
 import { Results, type LoadState } from './Results'
+import { CrawlPage } from './Crawl'
 import './style.css'
 
 function readRoute() {
   const params = new URLSearchParams(location.search)
   const mode: Mode = params.get('mode') === 'hybrid' ? 'hybrid' : 'classic'
-  return {q: params.get('q')?.trim() || '', mode, compare: params.get('compare') === '1'}
+  const view: 'search' | 'crawl' = params.get('view') === 'crawl' ? 'crawl' : 'search'
+  return {q: params.get('q')?.trim() || '', mode, compare: params.get('compare') === '1', view}
 }
 type Route = ReturnType<typeof readRoute>
 
@@ -23,9 +25,11 @@ function App() {
   const [panel, setPanel] = useState<Mode>(route.mode)
   const input = useRef<HTMLInputElement>(null)
   const home = !route.q
+  const blank: Route = {q: '', mode: 'classic', compare: false, view: 'search'}
 
   function navigate(next: Route) {
     const params = new URLSearchParams()
+    if (next.view === 'crawl') params.set('view', 'crawl')
     if (next.q) params.set('q', next.q)
     if (next.mode === 'hybrid') params.set('mode', next.mode)
     if (next.compare) params.set('compare', '1')
@@ -44,8 +48,8 @@ function App() {
     return () => window.removeEventListener('popstate', restore)
   }, [])
   useEffect(() => {
-    document.title = route.q ? route.q + ' · GoSearch' : 'GoSearch'
-    if (!route.q) return
+    document.title = route.view === 'crawl' ? 'Crawler · GoSearch' : route.q ? route.q + ' · GoSearch' : 'GoSearch'
+    if (!route.q || route.view === 'crawl') return
     const controller = new AbortController()
     for (const mode of route.compare ? modes : [route.mode]) {
       search(mode, route.q, controller.signal)
@@ -68,11 +72,18 @@ function App() {
     <header className="flex items-center justify-between">
       <a className="brand" href="./" onClick={e => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-        e.preventDefault(); setDraft(''); navigate({q:'',mode:'classic',compare:false}); input.current?.focus()
+        e.preventDefault(); setDraft(''); navigate(blank); setTimeout(() => input.current?.focus())
       }}><Brand/></a>
-      <a className="repo flex items-center gap-2" href="https://github.com/Saurabh-1785/go-search"><Github size={17}/>GitHub</a>
+      <nav className="flex items-center gap-5">
+        <a className="repo flex items-center gap-2" href="?view=crawl" aria-current={route.view === 'crawl' ? 'page' : undefined}
+          onClick={e => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+            e.preventDefault(); navigate({...blank, view: 'crawl'})
+          }}><Network size={17}/>Crawler</a>
+        <a className="repo flex items-center gap-2" href="https://github.com/Saurabh-1785/go-search"><Github size={17}/>GitHub</a>
+      </nav>
     </header>
-    <main className={home ? 'home' : 'search-page'}>
+    {route.view === 'crawl' ? <main><CrawlPage/></main> : <main className={home ? 'home' : 'search-page'}>
       <div className="search-block">
         {home && <h1 className="hero-brand"><Brand/></h1>}
         <form role="search" onSubmit={e => {
@@ -107,7 +118,7 @@ function App() {
           </section>)}
         </div>
       </section>}
-    </main>
+    </main>}
   </div>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

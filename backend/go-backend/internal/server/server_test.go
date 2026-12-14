@@ -124,3 +124,22 @@ func TestSearchRateLimited(t *testing.T) {
 		t.Fatal("expected 429 after exceeding burst")
 	}
 }
+
+func TestPendingEndpoint(t *testing.T) {
+	h := newTestServer(t)
+	if w := do(h, "GET", "/crawl/pending", "", ""); w.Code != http.StatusUnauthorized {
+		t.Errorf("without key: %d, want 401", w.Code)
+	}
+	if w := do(h, "GET", "/crawl/pending", "", testKey); w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `"sites":[]`) {
+		t.Errorf("list: %d %s", w.Code, w.Body)
+	}
+	if w := do(h, "DELETE", "/crawl/pending?seed=https://example.com", "", testKey); w.Code != http.StatusNotFound {
+		t.Errorf("discard nothing: %d, want 404", w.Code)
+	}
+	if w := do(h, "DELETE", "/crawl/pending", "", testKey); w.Code != http.StatusBadRequest {
+		t.Errorf("discard without seed: %d, want 400", w.Code)
+	}
+	if w := do(h, "POST", "/crawl/pending", "", testKey); w.Code != http.StatusMethodNotAllowed {
+		t.Errorf("POST: %d, want 405", w.Code)
+	}
+}
