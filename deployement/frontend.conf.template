@@ -1,0 +1,25 @@
+# Rendered at container start by the nginx image (envsubst on /etc/nginx/templates).
+# Compose:  GO_UPSTREAM=go:8080         AI_UPSTREAM=ai:8000         (Docker DNS)
+# Azure:    GO_UPSTREAM=127.0.0.1:8080  AI_UPSTREAM=127.0.0.1:8000  (same replica)
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    resolver ${NGINX_RESOLVER} valid=10s;
+    access_log off;
+    client_max_body_size 1m;
+
+    # Every Go route. Admin routes (/crawl, /eval, /search/stats) still need
+    # the admin key. X-Forwarded-For passes through unchanged, so the Go rate
+    # limiter sees the client address the ingress appended.
+    location /api/go/ {
+        set $upstream ${GO_UPSTREAM};
+        rewrite ^/api/go(/.*)$ $1 break;
+        proxy_pass http://$upstream;
+    }
+    location = /api/ai/search {
+        set $upstream ${AI_UPSTREAM};
+        proxy_pass http://$upstream/search$is_args$args;
+    }
+    location /api/ { return 404; }
+    location / { try_files $uri /index.html; }
+}

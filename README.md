@@ -8,7 +8,7 @@ GoSearch crawls websites and offers two ways to search the resulting index. **Se
 | `backend/python-backend/` | FastAPI, Gemini embeddings, vector synchronization, hybrid retrieval and evaluation |
 | `backend/proto/` | Shared gRPC contract and bindings generator |
 | `frontend/` | React, TypeScript and Vite search application |
-| `deployement/` | Dockerfiles, Compose, frontend proxy and existing Go-only Azure deployment |
+| `deployement/` | Dockerfiles, Compose, frontend proxy and full-stack Azure Container Apps deployment |
 
 ## Run with Docker Compose
 
@@ -33,7 +33,7 @@ curl -X POST http://localhost:8080/crawl \
 curl -H "Authorization: Bearer $ADMIN_API_KEY" http://localhost:8080/crawl/jobs
 ```
 
-The Go service also accepts existing indexes, including the legacy flat format. For native development place the complete `data/index/` directory under `backend/go-backend/`, or point `DATA_DIR` at its parent. The [Go service reference](backend/go-backend/README.md) describes existing routes, rate limits, persistence and profiling. The [Azure guide](deployement/README.md) covers the original Go service deployment.
+The Go service also accepts existing indexes, including the legacy flat format. For native development place the complete `data/index/` directory under `backend/go-backend/`, or point `DATA_DIR` at its parent. The [Go service reference](backend/go-backend/README.md) describes existing routes, rate limits, persistence and profiling. The [Azure guide](deployement/README.md) deploys the whole stack to Azure Container Apps.
 
 ## Local development
 

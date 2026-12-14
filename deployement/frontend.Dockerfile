@@ -6,5 +6,7 @@ COPY frontend/ ./
 RUN npm run build
 
 FROM nginx:stable-alpine
-COPY deployement/frontend.conf /etc/nginx/conf.d/default.conf
+# Defaults suit Docker Compose; Azure overrides them (see azure.sh).
+ENV GO_UPSTREAM=go:8080 AI_UPSTREAM=ai:8000 NGINX_RESOLVER=127.0.0.11
+COPY deployement/frontend.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist/ /usr/share/nginx/html/
